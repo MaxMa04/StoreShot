@@ -1,0 +1,7 @@
+node_modules
+.next
+.env.local
+.env
+convex/.env.local
+convex/_generated
+npm-debug.log*
