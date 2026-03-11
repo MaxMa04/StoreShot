@@ -236,6 +236,7 @@ export function ProjectEditor({ projectId }: Props) {
                 >
                   <option value="iphone-15-pro">iPhone 15 Pro</option>
                   <option value="pixel-8">Pixel 8</option>
+                  <option value="ipad-pro">iPad Pro</option>
                   <option value="none">No frame</option>
                 </select>
               </label>

@@ -1,4 +1,4 @@
-export type FramePreset = "iphone-15-pro" | "pixel-8" | "none";
+export type FramePreset = "iphone-15-pro" | "pixel-8" | "ipad-pro" | "none";
 
 export type RenderTarget = {
   key: string;
@@ -6,15 +6,30 @@ export type RenderTarget = {
   height: number;
 };
 
+// App Store / Play Store required screenshot sizes
+// iPhone 6.7" (current): 1290x2796, iPhone 6.5" (legacy): 1284x2436, iPhone 5.5": 1242x2208
+// iPad Pro 12.9": 2048x2732, Android Phone: 1080x1920
 export const TARGET_SIZES: RenderTarget[] = [
-  { key: "ios-6_5", width: 1290, height: 2796 },
-  { key: "ios-5_5", width: 1242, height: 2208 },
-  { key: "android-phone", width: 1080, height: 1920 }
+  { key: "ios-6_7", width: 1290, height: 2796, label: "iPhone 6.7\" (15 Pro Max)" },
+  { key: "ios-6_5", width: 1284, height: 2436, label: "iPhone 6.5\" (legacy)" },
+  { key: "ios-5_5", width: 1242, height: 2208, label: "iPhone 5.5\" (8 Plus)" },
+  { key: "ipad-12_9", width: 2048, height: 2732, label: "iPad Pro 12.9\"" },
+  { key: "android-phone", width: 1080, height: 1920, label: "Android Phone" }
 ];
+
+// Export presets for common use cases
+export const TARGET_PRESETS: Record<string, string[]> = {
+  "apple-full": ["ios-6_7", "ios-6_5", "ios-5_5", "ipad-12_9"],
+  "apple-legacy": ["ios-6_5", "ios-5_5"],
+  "apple-current": ["ios-6_7", "ios-5_5"],
+  "google-play": ["android-phone"],
+  "all": ["ios-6_7", "ios-6_5", "ios-5_5", "ipad-12_9", "android-phone"]
+};
 
 export const FRAME_STYLES: Record<FramePreset, { border: number; radius: number; bezel: string }> = {
   "iphone-15-pro": { border: 24, radius: 58, bezel: "#111111" },
   "pixel-8": { border: 20, radius: 38, bezel: "#222222" },
+  "ipad-pro": { border: 16, radius: 24, bezel: "#111111" },
   none: { border: 0, radius: 0, bezel: "transparent" }
 };
 
@@ -37,9 +52,14 @@ export async function renderSlideToBlob(input: SlideRenderInput, target: RenderT
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const frame = FRAME_STYLES[input.framePreset];
+  
+  // Adjust layout based on aspect ratio (tablet vs phone)
+  const aspectRatio = target.width / target.height;
+  const isTablet = aspectRatio < 0.8; // iPad is ~0.75
+  
   const horizontalPadding = Math.round(canvas.width * 0.08);
-  const topPadding = Math.round(canvas.height * 0.12);
-  const bottomPadding = Math.round(canvas.height * 0.2);
+  const topPadding = Math.round(canvas.height * (isTablet ? 0.08 : 0.12));
+  const bottomPadding = Math.round(canvas.height * (isTablet ? 0.15 : 0.2));
 
   const frameX = horizontalPadding;
   const frameY = topPadding;
@@ -73,7 +93,7 @@ export async function renderSlideToBlob(input: SlideRenderInput, target: RenderT
   ctx.direction = input.rtl ? "rtl" : "ltr";
 
   const textX = input.rtl ? canvas.width - horizontalPadding : horizontalPadding;
-  const textY = canvas.height - Math.round(canvas.height * 0.11);
+  const textY = canvas.height - Math.round(canvas.height * (isTablet ? 0.09 : 0.11));
   drawWrappedText(ctx, input.caption, textX, textY, canvas.width - horizontalPadding * 2, Math.round(canvas.width * 0.054));
 
   return new Promise((resolve, reject) => {

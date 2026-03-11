@@ -22,7 +22,7 @@ export default defineSchema({
     order: v.number(),
     baseCaption: v.string(),
     imageStorageId: v.optional(v.id("_storage")),
-    framePreset: v.union(v.literal("iphone-15-pro"), v.literal("pixel-8"), v.literal("none")),
+    framePreset: v.union(v.literal("iphone-15-pro"), v.literal("pixel-8"), v.literal("ipad-pro"), v.literal("none")),
     createdAt: v.number(),
     updatedAt: v.number()
   })
